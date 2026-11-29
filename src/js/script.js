@@ -1,7 +1,7 @@
-const socialIconsBase = new URL(
-  "../../images/social/",
-  document.currentScript.src,
-).href;
+const scriptDirectory = new URL("./", document.currentScript.src);
+const socialIconsBase = new URL("../../images/social/", scriptDirectory).href;
+const animationLibrariesBase = new URL("vendor/", scriptDirectory).href;
+let siteLenis = null;
 const siteSocials = [
   {
     id: "max",
@@ -36,6 +36,61 @@ const siteSocials = [
     icon: `${socialIconsBase}tiktok.svg`,
   },
 ];
+
+function initializeWelcomeTyping() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const heading = document.querySelector(".welcome__text .header");
+  if (!heading) return;
+
+  const headingText = heading.textContent.trim();
+  const characters = [];
+  const textFragment = document.createDocumentFragment();
+  const typingDelay = 45;
+
+  heading.setAttribute("aria-label", headingText);
+  headingText.split(/(\s+)/).forEach((part) => {
+    if (!part.trim()) {
+      textFragment.appendChild(document.createTextNode(part));
+      return;
+    }
+
+    const word = document.createElement("span");
+    word.className = "typing-word";
+    word.setAttribute("aria-hidden", "true");
+
+    Array.from(part).forEach((character) => {
+      const letter = document.createElement("span");
+      letter.className = "typing-char";
+      letter.textContent = character;
+      characters.push(letter);
+      word.appendChild(letter);
+    });
+
+    textFragment.appendChild(word);
+  });
+
+  heading.replaceChildren(textFragment);
+  heading.classList.add("is-typing");
+  characters.forEach((character, index) => {
+    window.setTimeout(
+      () => character.classList.add("is-visible"),
+      index * typingDelay,
+    );
+  });
+  window.setTimeout(
+    () => heading.classList.remove("is-typing"),
+    characters.length * typingDelay + 150,
+  );
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeWelcomeTyping, {
+    once: true,
+  });
+} else {
+  initializeWelcomeTyping();
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".org__links_div").forEach((container) => {
@@ -427,10 +482,12 @@ document.addEventListener("DOMContentLoaded", () => {
       phoneLink.href = `tel:${phoneDigits}`;
     }
     modal.style.display = "flex";
+    if (siteLenis) siteLenis.stop();
   }
 
   function closeModal() {
     modal.style.display = "none";
+    if (siteLenis) siteLenis.start();
   }
 
   closeBtn.addEventListener("click", closeModal);
@@ -478,12 +535,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (burgerMenu) burgerMenu.classList.remove("active");
     body.classList.remove("overflow");
     if (checkbox) checkbox.checked = false;
+    if (siteLenis) siteLenis.start();
   };
 
   const openMenu = () => {
     if (burgerMenu) burgerMenu.classList.add("active");
     body.classList.add("overflow");
     if (checkbox) checkbox.checked = true;
+    if (siteLenis) siteLenis.stop();
   };
 
   const toggleMenu = () => {
@@ -549,37 +608,115 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// scroll animation
-document.addEventListener("DOMContentLoaded", () => {
-  const sections = document.querySelectorAll("section");
-  const options = {
-    root: null,
-    rootMargin: "0px",
-    threshold: 0.1,
-  };
-  const callback = (entries, observer) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  };
-  const observer = new IntersectionObserver(callback, options);
-  sections.forEach((section) => {
-    section.classList.add("hiddenSec");
-    observer.observe(section);
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Unable to load ${src}`));
+    document.head.appendChild(script);
   });
+}
+
+async function initializeAnimations() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  await Promise.all([
+    loadScript(`${animationLibrariesBase}gsap.min.js`),
+    loadScript(`${animationLibrariesBase}lenis.min.js`),
+  ]);
+  await loadScript(`${animationLibrariesBase}ScrollTrigger.min.js`);
+
+  const { gsap, ScrollTrigger } = window;
+  gsap.registerPlugin(ScrollTrigger);
+
+  siteLenis = new window.Lenis({
+    anchors: true,
+    lerp: 0.08,
+    smoothWheel: true,
+    wheelMultiplier: 0.95,
+  });
+  siteLenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => siteLenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  gsap.utils
+    .toArray("main section:not(.welcome):not(.page-welcome)")
+    .forEach((section) => {
+      const target = section.querySelector(".container") || section;
+      gsap.fromTo(
+        target,
+        { autoAlpha: 0, y: 24 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.65,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 88%",
+            end: "bottom 12%",
+            toggleActions: "play reverse play reverse",
+          },
+        },
+      );
+    });
+
+  const welcomeText = document.querySelector(".welcome__text");
+  if (welcomeText) {
+    const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
+    intro.fromTo(
+      welcomeText.querySelectorAll(".header__list"),
+      { autoAlpha: 0, y: 12 },
+      { autoAlpha: 1, y: 0, duration: 0.42, stagger: 0.08 },
+      "-=0.15",
+    );
+  }
+
+  gsap.utils.toArray("[data-count]").forEach((element) => {
+    const endValue = Number(element.dataset.count);
+    if (!Number.isFinite(endValue)) return;
+
+    const counter = { value: 0 };
+    const suffix = element.dataset.suffix || "";
+    gsap.fromTo(
+      counter,
+      { value: 0 },
+      {
+        value: endValue,
+        duration: 1.4,
+        ease: "power1.out",
+        onUpdate: () => {
+          element.textContent = `${Math.round(counter.value)}${suffix}`;
+        },
+        scrollTrigger: {
+          trigger: element,
+          start: "top 88%",
+          toggleActions: "restart none restart none",
+        },
+      },
+    );
+  });
+}
+
+initializeAnimations().catch((error) => {
+  console.error("Unable to initialize GSAP animations", error);
 });
 
 // btn upper
 document
   .getElementById("floating-button")
   .addEventListener("click", function () {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    if (siteLenis) {
+      siteLenis.scrollTo(0);
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+    }
   });
 
 // grid with case example

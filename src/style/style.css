@@ -8,9 +8,21 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-display: swap;
   font-family: "NunitoSans";
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
 button {
@@ -190,12 +202,6 @@ section {
 
 .active {
   display: flex;
-}
-
-.hiddenSec {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: 1s;
 }
 
 .visible {
@@ -658,6 +664,36 @@ header {
   margin: 0;
   font-size: 29px;
   text-align: center;
+}
+
+.welcome__text .typing-word {
+  white-space: nowrap;
+}
+
+.welcome__text .typing-char {
+  display: inline-block;
+  opacity: 0;
+}
+
+.welcome__text .typing-char.is-visible {
+  opacity: 1;
+}
+
+.welcome__text .header.is-typing::after {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  background-color: currentColor;
+  content: "";
+  vertical-align: -0.12em;
+  animation: welcome-typing-caret 0.7s steps(1, end) infinite;
+}
+
+@keyframes welcome-typing-caret {
+  50% {
+    opacity: 0;
+  }
 }
 
 .welcome__img {
