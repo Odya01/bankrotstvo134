@@ -1,3 +1,62 @@
+const socialIconsBase = new URL(
+  "../../images/social/",
+  document.currentScript.src,
+).href;
+const siteSocials = [
+  {
+    id: "max",
+    label: "MAX",
+    url: "https://max.ru/join/Cpe2I7Xpj-fDON1XRnk5gjTlT12flpkJQ8PNjFVMLRc",
+    contactUrl:
+      "https://max.ru/u/f9LHodD0cOLVRuCRveAsfJqbcw_2mnU4hLBqcXH-x3mTMfkubPawX5zAnl4",
+    icon: `${socialIconsBase}max.svg`,
+  },
+  {
+    id: "vk",
+    label: "VK",
+    url: "https://vk.com/bankrotstvo_134",
+    icon: `${socialIconsBase}vk.svg`,
+  },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    url: "https://wa.me/79053309095?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%B1%D0%B0%D0%BD%D0%BA%D1%80%D0%BE%D1%82%D1%81%D1%82%D0%B2%D0%BE.",
+    icon: `${socialIconsBase}whatsapp.svg`,
+  },
+  {
+    id: "dzen",
+    label: "Дзен",
+    url: "https://dzen.ru/bankrot134?share_to=link",
+    icon: `${socialIconsBase}dzen.svg`,
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    url: "https://www.tiktok.com/@alexander_naumov_4",
+    icon: `${socialIconsBase}tiktok.svg`,
+  },
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".org__links_div").forEach((container) => {
+    while (container.firstChild) container.removeChild(container.firstChild);
+    siteSocials.forEach((social) => {
+      const link = document.createElement("a");
+      link.className = "header__link-social";
+      link.title = social.label;
+      link.href = social.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      const icon = document.createElement("img");
+      icon.src = social.icon;
+      icon.alt = social.label;
+      link.appendChild(icon);
+      container.appendChild(link);
+    });
+  });
+});
+
 // dropdown index
 document.addEventListener("DOMContentLoaded", () => {
   const toggleButton = document.getElementById("toggleButton");
@@ -310,14 +369,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const socialsContainer = document.createElement("div");
   socialsContainer.className = "contact-socials";
 
-  // Дефолтные ссылки для соцсетей (пользователь может заменить)
-  const defaultSocials = {
-    telegram: "http://t.me/bankrotstvo134",
-    whatsapp:
-      "https://wa.me/79053309095?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%BC%D0%B5%D0%BD%D1%8F%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%B1%D0%B0%D0%BD%D0%BA%D1%80%D0%BE%D1%82%D1%81%D1%82%D0%B2%D0%BE.",
-    vk: "https://vk.com/bankrotstvo_134",
-  };
-
   // Функция создания кнопки соцсети
   function createSocialButton(name, label, url) {
     const btn = document.createElement("button");
@@ -334,15 +385,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Добавляем кнопки
-  socialsContainer.appendChild(
-    createSocialButton("telegram", "Telegram", defaultSocials.telegram),
-  );
-  socialsContainer.appendChild(
-    createSocialButton("vk", "VK", defaultSocials.vk),
-  );
-  socialsContainer.appendChild(
-    createSocialButton("whatsapp", "WhatsApp", defaultSocials.whatsapp),
-  );
+  ["max", "vk", "whatsapp"].forEach((id) => {
+    const social = siteSocials.find((item) => item.id === id);
+    socialsContainer.appendChild(
+      createSocialButton(
+        social.id,
+        social.label,
+        social.contactUrl || social.url,
+      ),
+    );
+  });
 
   // Сборка
   dottedDiv.appendChild(title);

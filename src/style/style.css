@@ -311,7 +311,9 @@ header {
   height: 30px;
 }
 
-.header__link-social svg {
+.header__link-social svg,
+.header__link-social img {
+  display: block;
   width: 30px;
   height: 30px;
   border: 2px solid transparent;
@@ -319,7 +321,8 @@ header {
   transition: .3s ease;
 }
 
-.header__link-social svg:hover {
+.header__link-social svg:hover,
+.header__link-social img:hover {
   border-color: var(--beige2);
 }
 
