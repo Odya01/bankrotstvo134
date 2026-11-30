@@ -6,9 +6,7 @@ const siteSocials = [
   {
     id: "max",
     label: "MAX",
-    url: "https://max.ru/join/Cpe2I7Xpj-fDON1XRnk5gjTlT12flpkJQ8PNjFVMLRc",
-    contactUrl:
-      "https://max.ru/u/f9LHodD0cOLVRuCRveAsfJqbcw_2mnU4hLBqcXH-x3mTMfkubPawX5zAnl4",
+    url: "https://max.ru/u/f9LHodD0cOLVRuCRveAsfJqbcw_2mnU4hLBqcXH-x3mTMfkubPawX5zAnl4",
     icon: `${socialIconsBase}max.svg`,
   },
   {
@@ -443,11 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ["max", "vk", "whatsapp"].forEach((id) => {
     const social = siteSocials.find((item) => item.id === id);
     socialsContainer.appendChild(
-      createSocialButton(
-        social.id,
-        social.label,
-        social.contactUrl || social.url,
-      ),
+      createSocialButton(social.id, social.label, social.url),
     );
   });
 
